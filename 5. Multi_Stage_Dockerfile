@@ -1,0 +1,15 @@
+FROM node:24.20-alpine3.24 AS builder      //serach the image of Node with alpine i.e. node:24.20-alpine3.24
+
+WORKDIR /app                               // WORKDIR = mkdir /app + cd /app
+
+COPY package*.json ./                      // Sab package.json from our machine to Conatainer ke folder /app
+RUN npm install
+
+COPY . .                                   // npm install ke baad ek new folder banta hai "node_module" isliye Sab kuch host file
+RUN  mpm run build                            system se container ke filesystem me dalne ke liye
+                                              . .  = Left wala dot host ka current directory and
+                                                     Right wala dot container ka current directory
+
+FROM nginx:alpine
+
+COPY --frombuilder /app/dist /usr/share/nginx/html
